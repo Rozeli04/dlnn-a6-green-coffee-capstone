@@ -64,7 +64,7 @@ def test_predict_contract(idx):
 def test_api_matches_direct_onnx_runtime():
     """The service must give exactly the verified ONNX Runtime output (same preprocessing as training)."""
     img = Image.open(IMAGES[0])
-    logits, _ = api.session.run(None, {api.INPUT: api.preprocess(img)})
+    logits = api.session.run(None, {api.INPUT: api.preprocess(img)})[0]
     z = logits[0] / api.TEMPERATURE
     p = np.exp(z - z.max()); p /= p.sum()
     out = _post(IMAGES[0]).json()
@@ -112,3 +112,13 @@ def test_concurrent_requests_all_succeed():
 
     responses = asyncio.run(run())
     assert [r.status_code for r in responses] == [200] * 20
+
+
+@pytest.mark.skipif(api.OOD is None, reason="OOD guard not enabled (needs final_model_gradcam_ood.onnx + ood_guard.npz)")
+def test_ood_guard_fields_are_consistent():
+    """E4: the guard adds out_of_distribution and ood_score, and the flag follows the stored threshold."""
+    assert client.get("/health").json()["ood_guard"]["enabled"] is True
+    buf = io.BytesIO(); Image.new("RGB", (300, 300), (30, 90, 200)).save(buf, format="JPEG")
+    for data, name in [(buf.getvalue(), "blue.jpg")] + [(p.read_bytes(), p.name) for p in IMAGES[:2]]:
+        out = _post("x", name=name, data=data).json()
+        assert out["out_of_distribution"] == (out["ood_score"] > api.OOD["threshold"])
