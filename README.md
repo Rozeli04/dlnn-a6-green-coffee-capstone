@@ -13,7 +13,8 @@ INT8 post-training quantization (elective Task 2).
 | [A6_capstone_cafe](https://colab.research.google.com/drive/1HHOVQTXoyPqmhuHIG4z140QvxLduheLT) | Task 1 Parts A–E and elective Task 2 (PTQ) |
 | [A6_mejoras](https://colab.research.google.com/drive/1B7nA57grYuESX7B7fo5XD3zjEyXfQZ2G) | additional experiments M1–M3 |
 | [A6_extras](https://colab.research.google.com/drive/1kofCAqrHmtSjIwzEe0ad8u8F9v4Jju2d) | extra experiments E1–E3 |
-| [A6_demo_defensa](https://colab.research.google.com/drive/14z1_g-m3_ZB8HAfoInPYAkeqrJ8uPDlW) | live walkthrough for the faculty panel |
+| [A6_ood_guard](https://colab.research.google.com/drive/1zL6TEkbLNGyiNes3Ko0gVBkVUyge_87i) | extra experiment E4: 'is this a coffee bean?' guard |
+| [A6_demo_defensa](https://colab.research.google.com/drive/1kxzgeteqtRy_ejYhj2ZLZNNwWxGEJna3) | live walkthrough for the faculty panel |
 
 The ONNX models (`artifacts/`, 11–45 MB each), the stress-test logs and the result tables are part of the course
 submission folder; the dataset is not redistributed (see *Data*).
@@ -23,6 +24,7 @@ submission folder; the dataset is not redistributed (see *Data*).
 A6_capstone_cafe.ipynb      main notebook: runs Parts A–E and Task 2, writes every table and figure
 A6_mejoras.ipynb            additional experiments M1–M3 (grid search, custom augmentation, ONNX Runtime on GPU)
 A6_extras.ipynb             extra experiments E1–E3 (confidence calibration, API tests, deployment package)
+A6_ood_guard.ipynb          extra experiment E4 (out-of-distribution guard for the API)
 A6_demo_defensa.ipynb       3-minute live walkthrough for the faculty panel (no retraining)
 src/data.py                 custom Dataset, manifest + MD5 duplicate check, deterministic split, augmentation, DataLoaders
 src/models.py               ResNet-18 baseline / tuned heads
@@ -54,6 +56,9 @@ MODEL_PATH=artifacts/final_model_gradcam.onnx CARD_PATH=artifacts/final_model_ca
 TEST_IMAGES=<folder with images> python -m pytest service/test_api.py -v
 docker build -t cafe-api . && docker run -p 8000:8000 cafe-api     # http://localhost:8000/docs
 ```
+Optional 'is this a coffee bean?' guard (experiment E4): set `MODEL_PATH=artifacts/final_model_gradcam_ood.onnx` and `OOD_PATH=artifacts/ood_guard.npz`;
+every response then adds `out_of_distribution` and `ood_score` (threshold = 99th percentile of validation scores).
+
 Optional calibrated confidences (experiment E1): set `TEMPERATURE=<T>` or `CARD_PATH=artifacts/final_model_card_calibrated.json`;
 the predicted class never changes, only the confidence.
 
