@@ -1,0 +1,10 @@
+# Minimal requirements to run the inference microservice (no PyTorch needed)
+onnxruntime>=1.17
+numpy
+pillow
+fastapi
+uvicorn[standard]
+python-multipart
+# stress test client
+httpx
+pandas
